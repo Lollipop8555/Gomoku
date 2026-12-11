@@ -12,9 +12,8 @@ import {
   savedGame,
   startGame,
   undo,
-  type Player,
 } from '../src/composables/useMatch'
-import { BLACK, WHITE } from '../src/game/types'
+import { BLACK, WHITE, type Player } from '../src/game/types'
 import { indexOf } from '../src/game/rules'
 
 const at = (r: number, c: number) => indexOf(r, c)
@@ -31,7 +30,7 @@ function position(blackRow: number, blackCols: number[]) {
 }
 
 describe('settling a match', () => {
-  it('counts a win and drops the resumable snapshot', () => {
+  function winGame() {
     startGame()
     mode.value = 'pve'
     difficulty.value = 'normal'
@@ -43,20 +42,28 @@ describe('settling a match', () => {
     const target = at(7, 7)
     pick(target)
     pick(target)
+  }
+
+  it('counts a win and drops the resumable snapshot', () => {
+    const before = records.value.normal.wins
+    winGame()
 
     expect(phase.value).toBe('ended')
     expect(result.value?.winner).toBe(BLACK)
-    expect(records.value.normal.wins).toBe(1)
+    expect(records.value.normal.wins).toBe(before + 1)
     expect(savedGame.value).toBeNull()
     expect(localStorage.getItem('gomoku.game.v1')).toBeNull()
   })
 
   it('reopens the game on undo without counting twice', () => {
+    winGame()
+    const wins = records.value.normal.wins
+
     undo()
     expect(phase.value).toBe('playing')
     expect(result.value).toBeNull()
     expect(savedGame.value?.moves.length).toBe(8)
-    expect(records.value.normal.wins).toBe(1)
+    expect(records.value.normal.wins).toBe(wins)
   })
 
   it('does not count two-player games', () => {
@@ -66,12 +73,13 @@ describe('settling a match', () => {
     phase.value = 'playing'
     result.value = null
     moves.value = position(7, [3, 4, 5, 6])
+    const wins = records.value.normal.wins
 
     const target = at(7, 7)
     pick(target)
     pick(target)
 
     expect(phase.value).toBe('ended')
-    expect(records.value.normal.wins).toBe(1)
+    expect(records.value.normal.wins).toBe(wins)
   })
 })

@@ -262,15 +262,10 @@ export class GomokuEngine {
 
     // Do not walk into the opponent's continuous-four kill.
     if (difficulty === 'hard' && reachedDepth > 0 && Math.abs(bestScore) < MATE / 2) {
-      bestMove = this.avoidVcfLoss(player, ordered, bestMove, 240)
+      bestMove = this.avoidForcedLoss(player, ordered, bestMove, 240)
     }
 
     return this.result(bestMove, bestScore, reachedDepth, started)
-  }
-
-  /** Score of the current position from `player`'s point of view. */
-  evaluatePosition(player: Player): number {
-    return this.evaluate(player)
   }
 
   /** Diagnostic helper: run the continuous-four search with its own budget. */
@@ -290,11 +285,6 @@ export class GomokuEngine {
     this.vcfNodes = 0
     this.vcfDeadline = performance.now() + budgetMs
     return this.findVctMove(player, depth)
-  }
-
-  /** Diagnostic helper: nodes visited by the last threat search. */
-  lastVctNodes(): number {
-    return this.vcfNodes
   }
 
   /* ---------------------------------------------------------------- */
@@ -902,7 +892,7 @@ export class GomokuEngine {
    * gives the opponent a forced win (four chains or double threes), and keep
    * the first move that survives.
    */
-  private avoidVcfLoss(
+  private avoidForcedLoss(
     player: Player,
     ordered: number[],
     fallback: number,

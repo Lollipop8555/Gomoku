@@ -23,7 +23,7 @@ export const DIFFICULTY_SETTINGS: Record<Difficulty, DifficultySetting> = {
   },
   normal: {
     depth: 8,
-    breadth: 12,
+    breadth: 14,
     timeMs: 900,
     minDelayMs: 520,
     randomness: 0.08,

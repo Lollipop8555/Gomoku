@@ -44,6 +44,20 @@ describe('opening book', () => {
     expect([at(6, 6), at(8, 8), at(6, 8), at(8, 6)]).toContain(move)
   })
 
+  it('completes the diagonal exchange as black', () => {
+    const engine = new GomokuEngine()
+    engine.play(at(7, 7), BLACK)
+    engine.play(at(6, 6), WHITE)
+    expect(engine.bestMove(BLACK, 'normal').move).toBe(at(8, 8))
+  })
+
+  it('mirrors the opposite diagonal', () => {
+    const engine = new GomokuEngine()
+    engine.play(at(7, 7), BLACK)
+    engine.play(at(8, 6), WHITE)
+    expect(engine.bestMove(BLACK, 'normal').move).toBe(at(6, 8))
+  })
+
   it('takes the center when the first stone is elsewhere', () => {
     const engine = new GomokuEngine()
     engine.play(at(3, 3), BLACK)
