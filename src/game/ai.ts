@@ -16,6 +16,7 @@ import {
   winningLine,
 } from './rules'
 import { DIFFICULTY_SETTINGS } from './difficulty'
+import { openingReply } from './opening'
 
 const MATE = 50_000_000
 
@@ -196,6 +197,12 @@ export class GomokuEngine {
     this.deadline = performance.now() + setting.timeMs
 
     const started = performance.now()
+
+    const book = openingReply(this.board, player)
+    if (book !== null) {
+      return this.result(book, 0, 0, started)
+    }
+
     const pool = this.emptyNearby()
     const candidates = this.rootCandidates(player)
     if (candidates.length === 0) {

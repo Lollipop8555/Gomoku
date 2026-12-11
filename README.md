@@ -35,6 +35,7 @@ npm run dev       # http://localhost:5173
 npm run build     # 产物输出到 dist/
 npm run preview   # 预览生产构建
 npm run typecheck # vue-tsc 类型检查
+npm test          # Vitest：规则 / AI / 存档 / 战绩 / 结算
 ```
 
 ## 部署到 GitHub Pages
@@ -64,12 +65,13 @@ npm run typecheck # vue-tsc 类型检查
 
 - **增量棋型评估**：棋盘被拆成行、列、两组斜线共 88 条线；落子只重算经过该点的 4 条线，用五格滑窗维护黑白双方总分，兼顾活四、冲四、眠三、活三与断点。
 - **候选点生成**：只搜索已有棋子两格内的空点，按「进攻分 + 防守分」排序并截断。
+- **开局**：极小的开局库处理白棋第一手（对中心走对角，否则占中心），避免在空盘上耗时搜索。
 - **搜索**：Negamax + Alpha-Beta、PVS（主变例搜索）、Zobrist 置换表、杀手着法、偶数层迭代加深，带硬性时间预算（初识 0.3s / 从容 0.9s / 深思 2.2s）与最少思考停顿。
 - **战术保障**：先检查自己的成五点；若对手下一手可成五，则只搜索封堵点（强制应手剪枝，直接砍掉整层分支）。
 - **算杀（VCT）**：「深思」在常规搜索前先跑威胁空间搜索：可以做四，也可以做活三逼对手封堵；只有对手的每一种封堵都仍然输，才判定为杀。若对手存在反四着法，则保守地放弃该线路，避免算出一条假杀。VCT 在 2.0s 预算内占用约 0.45s，能找到远超名义深度的长杀；对黑棋逐层过滤禁手。
 - **防守预判**：定招前用 VCF 反查最可能走的两三个点，如果对方存在连续冲四杀，就换一个不中招的着法（最多 240ms）。
 - **难度曲线**：三档由搜索深度（2 / 8 / 14）、宽度（10 / 12 / 14）、时间与随机扰动共同决定（初识 0.3s / 从容 0.9s / 深思 2.0s），「初识」会在不致命的候选里模拟人类失误，「深思」不做随机化。
-- **当前局限**：VCT 只认连续的活三与冲四，断三/跳三以及对手反三的反击没有完整建模；没有静态搜索、开局库与 NNUE。棋力是休闲到中等偏上，不是 Gomocup 级别。
+- **当前局限**：VCT 已支持连续与跳三，但对手反三的反击是通过「存在反四则放弃」的保守规则处理的；没有完整的开局库、通用的静态搜索与 NNUE。棋力是休闲到中等偏上，不是 Gomocup 级别。
 
 ### 现成算法库评估
 
@@ -110,6 +112,7 @@ src/
    ├─ types.ts
    ├─ rules.ts              # 连五、长连、三三/四四禁手
    ├─ difficulty.ts         # 三档难度的搜索参数
+   ├─ opening.ts            # 极小的开局库
    ├─ snapshot.ts           # 对局快照的序列化与校验
    ├─ stats.ts              # 各难度的胜/负/和战绩
    ├─ ai.ts                 # Negamax + VCF/VCT 引擎
@@ -119,8 +122,27 @@ public/
 ├─ manifest.json            # PWA 清单
 ├─ sw.js                    # 离线缓存
 └─ icons/                   # 192 / 512 / maskable / apple-touch
+
+tests/
+├─ rules.test.ts            # 连五、长连、三三/四四禁手
+├─ ai.test.ts               # 挡五、收杀、VCF、VCT、断三
+├─ snapshot.test.ts         # 存档校验
+├─ stats.test.ts            # 战绩统计
+└─ settle.test.ts           # 结算与续局
 ```
 
 ## 浏览器要求
 
 现代常青浏览器（Chrome / Edge / Safari 16+ / Firefox 最近版本）。依赖 ES Module Worker、Canvas 2D、CSS `color-mix()` 与 Service Worker（离线能力）；不支持 IE。
+
+## 许可证
+
+本项目以 **GNU General Public License v3.0 or later** 发布，完整文本见 [LICENSE](./LICENSE)。
+
+```
+Copyright (C) 2026 Gomoku Online contributors
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+```
